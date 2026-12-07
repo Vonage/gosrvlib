@@ -1,22 +1,21 @@
-.github/actions/check-release-label/action.yml
-  h_99619970d420c3 1-27
-.github/actions/compute-version/action.yml
-  h_99619970d420c3 1-49
+Makefile
+  h_99619970d420c3 127
+.github/workflows/release-label.yaml
+  h_99619970d420c3 1-35
+  h_99619970d420c3 36-44
 .github/pull_request_template.md
   h_99619970d420c3 5-6,17-26,30-32
 .github/workflows/check.yaml
-  h_99619970d420c3 83,92-135
-.github/workflows/release-label.yaml
-  h_99619970d420c3 1-35
+  h_99619970d420c3 83
 .mend
   h_99619970d420c3 11-16
-Makefile
-  h_99619970d420c3 127
+.github/workflows/release.yaml
+  h_99619970d420c3 1-73
 ---
 {
   "schema_version": "authorship/3.0.0",
   "git_ai_version": "1.7.7",
-  "base_commit_sha": "d5cc00b3c3d49a3e79075d1ea1cee2a937f7ba6f",
+  "base_commit_sha": "f995a0935c2043601563b228bcf14248e562c249",
   "prompts": {},
   "humans": {
     "h_99619970d420c3": {
