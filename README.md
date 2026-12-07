@@ -12,8 +12,6 @@ Each package adheres to common conventions and can be imported individually into
 
 These packages serve as a solid foundation for building fully-featured, production-ready web services.
 
-You can generate a new web service by running `make project CONFIG=project.cfg`. The project's name, description, and other settings can be customized in the configuration file specified by the CONFIG parameter.
-
 The package documentation is available at: [https://pkg.go.dev/github.com/Vonage/gosrvlib/](https://pkg.go.dev/github.com/Vonage/gosrvlib/)
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/Vonage/gosrvlib.svg)](https://pkg.go.dev/github.com/Vonage/gosrvlib)   
@@ -43,7 +41,6 @@ The package documentation is available at: [https://pkg.go.dev/github.com/Vonage
 * [Packages](#packages)
 * [Quick Start](#quickstart)
 * [Running all tests](#runtest)
-* [Web-service project example](#example)
 
 -----------------------------------------------------------------
 
@@ -171,19 +168,6 @@ make x
 Alternatively, you can build and test the project inside a [Docker](https://www.docker.com) container with:
 ```bash
 make dbuild
-```
-
------------------------------------------------------------------
-
-<a name="example"></a>
-## Web-service project example
-
-Refer to the `examples/service` directory for a sample web service built using this library.
-
-To create a new project based on the example and the settings defined in `project.cfg`, run:
-
-```bash
-make project CONFIG=project.cfg
 ```
 
 -----------------------------------------------------------------

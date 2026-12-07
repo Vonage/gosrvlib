@@ -19,7 +19,7 @@ set -e -u +x
 : ${VENDOR:=vendor}
 : ${PROJECT:=project}
 : ${DOCKERTAG:=dev}
-: ${MAKETARGET:=format clean ensuretarget mod deps generate qa example}
+: ${MAKETARGET:=format clean ensuretarget mod deps generate qa}
 : ${SSH_PRIVATE_KEY:=$(cat ~/.ssh/id_rsa || cat ~/.ssh/id_ed25519)}
 : ${SSH_PUBLIC_KEY:=$(cat ~/.ssh/id_rsa.pub || cat ~/.ssh/id_ed25519.pub)}
 : ${DOCKER:=$(which docker)}

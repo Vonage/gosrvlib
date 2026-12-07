@@ -51,7 +51,7 @@ jobs:
           format: golang
       - name: hash go files
         id: go_hash
-        run: echo "value=${{ hashFiles('**/*.go','!vendor/**','!examples/**') }}" >>"$GITHUB_OUTPUT"
+        run: echo "value=${{ hashFiles('**/*.go','!vendor/**') }}" >>"$GITHUB_OUTPUT"
       - name: cache coverage
         id: cover_cache
         uses: actions/cache@v4
@@ -71,7 +71,7 @@ jobs:
           fetch-depth: 0
       - name: hash go files
         id: go_hash
-        run: echo "value=${{ hashFiles('**/*.go','!vendor/**','!examples/**') }}" >>"$GITHUB_OUTPUT"
+        run: echo "value=${{ hashFiles('**/*.go','!vendor/**') }}" >>"$GITHUB_OUTPUT"
       - name: Get coverage from cache
         id: cover_cache
         uses: actions/cache@v4

@@ -9,8 +9,6 @@ Optional common routes are defined in the routes.go file. The routes include:
   - /pprof: Returns pprof profiling data for the selected profile.
   - /status: Checks and returns the health status of the service, including
     external services or components.
-
-For a usage example, refer to the examples/service/internal/cli/bind.go file.
 */
 package httpserver
 
