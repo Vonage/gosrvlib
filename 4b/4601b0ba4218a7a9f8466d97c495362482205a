@@ -1,0 +1,12 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4b4601b0ba4218a7a9f8466d97c495362482205a",
+  "prompts": {},
+  "humans": {
+    "h_99619970d420c3": {
+      "author": "recrtl <14078835+recrtl@users.noreply.github.com>"
+    }
+  }
+}
