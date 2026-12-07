@@ -1,0 +1,14 @@
+Makefile
+  h_99619970d420c3 78,89,132,150-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bddafb521b6daecdf0e744fcc393ce9c525a6d9e",
+  "prompts": {},
+  "humans": {
+    "h_99619970d420c3": {
+      "author": "recrtl <14078835+recrtl@users.noreply.github.com>"
+    }
+  }
+}
