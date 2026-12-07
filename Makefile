@@ -13,9 +13,6 @@ OWNER=Vonage
 # Project vendor
 VENDOR=${OWNER}
 
-# Lowercase VENDOR name for Docker
-LCVENDOR=$(shell echo "${VENDOR}" | tr '[:upper:]' '[:lower:]')
-
 # CVS path (path to the parent dir containing the project)
 CVSPATH=github.com/${VENDOR}
 
@@ -40,17 +37,10 @@ endif
 # Add the GO binary dir in the PATH
 export PATH := $(GOPATH)/bin:$(PATH)
 
-# Docker command
-ifeq ($(DOCKER),)
-	DOCKER=$(shell which docker)
-endif
-
 # Common commands
 GO=GOPATH=$(GOPATH) GOPRIVATE=$(CVSPATH) $(shell which go)
-GOVERSION=${shell go version | grep -Po '(go[0-9]+.[0-9]+)'}
 GOFMT=$(shell which gofmt)
 GOTEST=$(GO) test
-GODOC=GOPATH=$(GOPATH) $(shell which godoc)
 GOLANGCILINT=$(BINUTIL)/golangci-lint
 GOLANGCILINTVERSION=v2.11.4
 
@@ -79,7 +69,6 @@ help:
 	@echo ""
 	@echo "  make clean      : Remove any build artifact"
 	@echo "  make coverage   : Generate the coverage report"
-	@echo "  make dbuild     : Build everything inside a Docker container"
 	@echo "  make deps       : Get dependencies"
 	@echo "  make format     : Format the source code"
 	@echo "  make generate   : Generate go code automatically"
@@ -118,26 +107,12 @@ clean:
 coverage: ensuretarget
 	$(GO) tool cover -html=$(TARGETDIR)/report/coverage.out -o $(TARGETDIR)/report/coverage.html
 
-# Build everything inside a Docker container
-.PHONY: dbuild
-dbuild: dockerdev
-	@mkdir -p $(TARGETDIR)
-	@rm -rf $(TARGETDIR)/*
-	@echo 0 > $(TARGETDIR)/make.exit
-	CVSPATH=$(CVSPATH) VENDOR=$(LCVENDOR) PROJECT=$(PROJECT) MAKETARGET='$(MAKETARGET)' $(CURRENTDIR)dockerbuild.sh
-	@exit `cat $(TARGETDIR)/make.exit`
-
 # Get the test dependencies
 .PHONY: deps
 deps: ensuretarget
 	curl --silent --show-error --fail --location "https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh" | sh -s -- -b $(BINUTIL) $(GOLANGCILINTVERSION)
 
-# Build a base development Docker image
-.PHONY: dockerdev
-dockerdev:
-	$(DOCKER) build --pull --tag ${LCVENDOR}/dev_${PROJECT} --file ./resources/docker/Dockerfile.dev ./resources/docker/
-
-# Create the trget directories if missing
+# Create the target directories if missing
 .PHONY: ensuretarget
 ensuretarget:
 	@mkdir -p $(TARGETDIR)/test
