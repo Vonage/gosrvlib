@@ -1,0 +1,18 @@
+.github/workflows/release-label.yaml
+  h_99619970d420c3 32
+.github/workflows/release.yaml
+  h_99619970d420c3 34,67
+go.sum
+  h_99619970d420c3 88,151,196,242,347,349,363
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "83c82c6332e1ac08a0d57b79ae03c0d2c6b23259",
+  "prompts": {},
+  "humans": {
+    "h_99619970d420c3": {
+      "author": "recrtl <14078835+recrtl@users.noreply.github.com>"
+    }
+  }
+}
