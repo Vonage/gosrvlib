@@ -1,0 +1,44 @@
+name: release-label
+
+on:
+  pull_request:
+    branches:
+      - 'main'
+    types:
+      - opened
+      - edited
+      - reopened
+      - ready_for_review
+      - labeled
+      - unlabeled
+      - synchronize
+
+concurrency:
+  group: release-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-release-label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Validation only: it does not bump or tag.
+      - name: check release label
+        uses: jefflinse/pr-semver-bump@c4e5e589f9f0679723b27abb5f8a5c649e69cf80 # v1.7.4
+        with:
+          mode: validate
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          major-label: major release
+          minor-label: minor release
+          patch-label: patch release
+          noop-labels: no release
+          require-release-notes: true
+          release-notes-prefix: ""
+          release-notes-suffix: ""
+          # Go module versions must be tagged with a leading "v" (e.g. v1.2.3).
+          with-v: true

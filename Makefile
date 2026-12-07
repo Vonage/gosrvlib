@@ -22,12 +22,6 @@ CVSPATH=github.com/${VENDOR}
 # Project name
 PROJECT=gosrvlib
 
-# Project version
-VERSION=$(shell cat VERSION)
-
-# Project release number (packaging build number)
-RELEASE=$(shell cat RELEASE)
-
 # Current directory
 CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 
@@ -45,9 +39,6 @@ endif
 
 # Add the GO binary dir in the PATH
 export PATH := $(GOPATH)/bin:$(PATH)
-
-# Docker tag
-DOCKERTAG=$(VERSION)-$(RELEASE)
 
 # Docker command
 ifeq ($(DOCKER),)
@@ -95,13 +86,11 @@ help:
 	@echo "  make linter     : Check code against multiple linters"
 	@echo "  make mod        : Download dependencies"
 	@echo "  make qa         : Run all tests and static analysis tools"
-	@echo "  make tag        : Tag the Git repository"
 	@echo "  make test       : Run unit tests"
 	@echo "  make updateall  : Update everything"
 	@echo "  make updatego   : Update Go version"
 	@echo "  make updatelint : Update golangci-lint version"
 	@echo "  make updatemod  : Update dependencies"
-	@echo "  make versionup  : Increase the patch number in the VERSION file"
 	@echo ""
 	@echo "Use DEVMODE=LOCAL for human friendly output."
 	@echo ""
@@ -135,7 +124,7 @@ dbuild: dockerdev
 	@mkdir -p $(TARGETDIR)
 	@rm -rf $(TARGETDIR)/*
 	@echo 0 > $(TARGETDIR)/make.exit
-	CVSPATH=$(CVSPATH) VENDOR=$(LCVENDOR) PROJECT=$(PROJECT) MAKETARGET='$(MAKETARGET)' DOCKERTAG='$(DOCKERTAG)' $(CURRENTDIR)dockerbuild.sh
+	CVSPATH=$(CVSPATH) VENDOR=$(LCVENDOR) PROJECT=$(PROJECT) MAKETARGET='$(MAKETARGET)' $(CURRENTDIR)dockerbuild.sh
 	@exit `cat $(TARGETDIR)/make.exit`
 
 # Get the test dependencies
@@ -182,12 +171,6 @@ mod: gotools
 .PHONY: qa
 qa: linter test coverage
 
-# Tag the Git repository
-.PHONY: tag
-tag:
-	git tag -a "v$(VERSION)" -m "Version $(VERSION)" && \
-	git push origin --tags
-
 # Run the unit tests
 .PHONY: test
 test: ensuretarget
@@ -232,8 +215,3 @@ updatelint:
 updatemod: mod
 	$(GO) get -t -u ./... && \
 	$(GO) mod tidy -compat=$(shell grep -oP 'go \K[0-9]+\.[0-9]+' go.mod)
-
-# Increase the patch number in the VERSION file
-.PHONY: versionup
-versionup:
-	echo ${VERSION} | gawk -F. '{printf("%d.%d.%d\n",$$1,$$2,(($$3+1)));}' > VERSION

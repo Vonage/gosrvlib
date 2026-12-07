@@ -80,7 +80,7 @@ jobs:
           key: go_cover_profile_${{ steps.go_hash.outputs.value }}
       - name: Read version
         id: read_version
-        run: echo "value=$(cat VERSION)" >>"$GITHUB_OUTPUT"
+        run: echo "value=$(git describe --tags --abbrev=0 2>/dev/null || echo dev)" >>"$GITHUB_OUTPUT"
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@master
         env:

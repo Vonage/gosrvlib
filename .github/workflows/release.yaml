@@ -1,0 +1,73 @@
+name: release
+
+on:
+  push:
+    branches:
+      - 'main'
+
+# Avoid concurrent runs racing to tag the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  compute-version:
+    if: github.repository == 'Vonage/gosrvlib'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      version: ${{ steps.normalize.outputs.version }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # Bump and tag the version from the merged pull request's release label.
+      # The output is empty on a no-release change.
+      - name: compute version
+        id: bump
+        uses: jefflinse/pr-semver-bump@c4e5e589f9f0679723b27abb5f8a5c649e69cf80 # v1.7.4
+        with:
+          mode: bump
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          major-label: major release
+          minor-label: minor release
+          patch-label: patch release
+          noop-labels: no release
+          require-release-notes: true
+          release-notes-prefix: ""
+          release-notes-suffix: ""
+          # Go module versions must be tagged with a leading "v" (e.g. v1.2.3).
+          with-v: true
+      # Ensure the leading v regardless of the bump configuration.
+      - name: normalize version
+        id: normalize
+        run: echo "version=${BUMPED:+v${BUMPED#v}}" >> "$GITHUB_OUTPUT"
+        env:
+          BUMPED: ${{ steps.bump.outputs.version }}
+
+  create-release:
+    if: needs.compute-version.outputs.version != ''
+    runs-on: ubuntu-latest
+    needs:
+      - compute-version
+    permissions:
+      contents: write
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: create GitHub release
+        uses: softprops/action-gh-release@v3.0.0
+        with:
+          generate_release_notes: true
+          name: ${{ needs.compute-version.outputs.version }}
+          tag_name: ${{ needs.compute-version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
