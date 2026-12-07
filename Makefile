@@ -50,13 +50,6 @@ SRCDIR=./pkg
 # List of packages
 GOPKGS=$(shell $(GO) list $(SRCDIR)/...)
 
-# Enable junit report when not in LOCAL mode
-ifeq ($(strip $(DEVMODE)),LOCAL)
-	TESTEXTRACMD=&& $(GO) tool cover -func=$(TARGETDIR)/report/coverage.out
-else
-	TESTEXTRACMD=2>&1 | tee >(PATH=$(GOPATH)/bin:$(PATH) go-junit-report > $(TARGETDIR)/test/report.xml); test $${PIPESTATUS[0]} -eq 0
-endif
-
 # --- MAKE TARGETS ---
 
 # Display general help about this command
@@ -81,10 +74,8 @@ help:
 	@echo "  make updatelint : Update golangci-lint version"
 	@echo "  make updatemod  : Update dependencies"
 	@echo ""
-	@echo "Use DEVMODE=LOCAL for human friendly output."
-	@echo ""
 	@echo "To test and build everything from scratch:"
-	@echo "    DEVMODE=LOCAL make format clean mod deps generate qa"
+	@echo "    make format clean mod deps generate qa"
 	@echo "or use the shortcut:"
 	@echo "    make x"
 	@echo ""
@@ -95,7 +86,7 @@ all: help
 # Alias to test and build everything from scratch
 .PHONY: x
 x:
-	DEVMODE=LOCAL $(MAKE) format clean mod deps generate qa
+	$(MAKE) format clean mod deps generate qa
 
 # Remove any build artifact
 .PHONY: clean
@@ -115,7 +106,6 @@ deps: ensuretarget
 # Create the target directories if missing
 .PHONY: ensuretarget
 ensuretarget:
-	@mkdir -p $(TARGETDIR)/test
 	@mkdir -p $(TARGETDIR)/report
 	@mkdir -p $(TARGETDIR)/binutil
 
@@ -139,7 +129,7 @@ linter:
 
 # Download dependencies
 .PHONY: mod
-mod: gotools
+mod:
 	$(GO) mod download all
 
 # Run all tests and static analysis tools
@@ -152,20 +142,14 @@ test: ensuretarget
 	@echo -e "\n\n>>> START: Unit Tests <<<\n\n"
 	$(GOTEST) \
 	-shuffle=on \
-	-tags=unit,benchmark \
 	-covermode=atomic \
 	-bench=. \
 	-race \
 	-failfast \
 	-coverprofile=$(TARGETDIR)/report/coverage.out \
-	-v $(GOPKGS) $(TESTEXTRACMD)
+	-v $(GOPKGS)
+	$(GO) tool cover -func=$(TARGETDIR)/report/coverage.out
 	@echo -e "\n\n>>> END: Unit Tests <<<\n\n"
-
-# Get the go tools
-.PHONY: gotools
-gotools:
-	$(GO) get -tool go.uber.org/mock/mockgen@latest
-	$(GO) install github.com/jstemmer/go-junit-report/v2@latest
 
 # Update everything
 .PHONY: updateall
