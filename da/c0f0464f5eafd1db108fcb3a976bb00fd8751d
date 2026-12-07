@@ -1,0 +1,16 @@
+CONTRIBUTING.md
+  h_99619970d420c3 21
+Makefile
+  h_99619970d420c3 115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dac0f0464f5eafd1db108fcb3a976bb00fd8751d",
+  "prompts": {},
+  "humans": {
+    "h_99619970d420c3": {
+      "author": "recrtl <14078835+recrtl@users.noreply.github.com>"
+    }
+  }
+}
