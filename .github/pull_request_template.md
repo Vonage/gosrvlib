@@ -1,9 +1,6 @@
 # Description
 
 Please include a summary of the change and include relevant motivation and context.
-
-The description of this pull request is used as the release notes, so write it for the people who will use the new release.
-
 ...
 
 
