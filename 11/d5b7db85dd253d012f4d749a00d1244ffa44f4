@@ -1,0 +1,20 @@
+.github/pull_request_template.md
+  h_99619970d420c3 15
+.github/workflows/check.yaml
+  h_99619970d420c3 54,74
+Makefile
+  h_99619970d420c3 109,120
+dockerbuild.sh
+  h_99619970d420c3 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "11d5b7db85dd253d012f4d749a00d1244ffa44f4",
+  "prompts": {},
+  "humans": {
+    "h_99619970d420c3": {
+      "author": "recrtl <14078835+recrtl@users.noreply.github.com>"
+    }
+  }
+}
