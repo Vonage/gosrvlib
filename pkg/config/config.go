@@ -69,19 +69,6 @@ highest):
     configuration parameter.
 
  6. The configuration parameters are validated via the Validate() function.
-
-# Example:
-
-  - An implementation example of this configuration package can be found in
-    examples/service/internal/cli/config.go Note that the "log",
-    "shutdown_timeout", and "remoteConfig" parameters are defined in this
-    package as they are common to all programs.
-
-  - The configuration file format of the example service is defined by
-    examples/service/resources/etc/gosrvlibexample/config.schema.json
-
-  - The default configuration file of the example service is defined by
-    examples/service/resources/etc/gosrvlibexample/config.json
 */
 package config
 

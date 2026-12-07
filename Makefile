@@ -76,14 +76,6 @@ else
 	TESTEXTRACMD=2>&1 | tee >(PATH=$(GOPATH)/bin:$(PATH) go-junit-report > $(TARGETDIR)/test/report.xml); test $${PIPESTATUS[0]} -eq 0
 endif
 
-# Set default configuration file to generate a new project from the example service
-ifeq ($(CONFIG),)
-	CONFIG=project.cfg
-endif
-
-# Include the configuration file
-include $(CONFIG)
-
 # --- MAKE TARGETS ---
 
 # Display general help about this command
@@ -98,12 +90,10 @@ help:
 	@echo "  make coverage   : Generate the coverage report"
 	@echo "  make dbuild     : Build everything inside a Docker container"
 	@echo "  make deps       : Get dependencies"
-	@echo "  make example    : Build and test the service example"
 	@echo "  make format     : Format the source code"
 	@echo "  make generate   : Generate go code automatically"
 	@echo "  make linter     : Check code against multiple linters"
 	@echo "  make mod        : Download dependencies"
-	@echo "  make project    : Generate a new project from the example using the data set via CONFIG=project.cfg"
 	@echo "  make qa         : Run all tests and static analysis tools"
 	@echo "  make tag        : Tag the Git repository"
 	@echo "  make test       : Run unit tests"
@@ -111,13 +101,12 @@ help:
 	@echo "  make updatego   : Update Go version"
 	@echo "  make updatelint : Update golangci-lint version"
 	@echo "  make updatemod  : Update dependencies"
-	@echo "  make version    : Update this library version in the examples"
 	@echo "  make versionup  : Increase the patch number in the VERSION file"
 	@echo ""
 	@echo "Use DEVMODE=LOCAL for human friendly output."
 	@echo ""
 	@echo "To test and build everything from scratch:"
-	@echo "    DEVMODE=LOCAL make format clean mod deps generate qa example"
+	@echo "    DEVMODE=LOCAL make format clean mod deps generate qa"
 	@echo "or use the shortcut:"
 	@echo "    make x"
 	@echo ""
@@ -128,7 +117,7 @@ all: help
 # Alias to test and build everything from scratch
 .PHONY: x
 x:
-	DEVMODE=LOCAL $(MAKE) version format clean mod deps generate qa example
+	DEVMODE=LOCAL $(MAKE) format clean mod deps generate qa
 
 # Remove any build artifact
 .PHONY: clean
@@ -166,17 +155,10 @@ ensuretarget:
 	@mkdir -p $(TARGETDIR)/report
 	@mkdir -p $(TARGETDIR)/binutil
 
-# Build and test the example
-.PHONY: example
-example:
-	cd examples/service && \
-	make clean mod deps gendoc generate qa build
-
 # Format the source code
 .PHONY: format
 format:
 	@find $(SRCDIR) -type f -name "*.go" -exec $(GOFMT) -s -w {} \;
-	cd examples/service && make format
 
 # Generate test mocks
 .PHONY: generate
@@ -195,27 +177,6 @@ linter:
 .PHONY: mod
 mod: gotools
 	$(GO) mod download all
-
-# Create a new project based on the example template
-.PHONY: project
-project:
-	cd examples/service && make clean
-	@mkdir -p ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample)
-	@rm -rf ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample)/*
-	@cp -rf examples/service/. ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample)/
-	sed -i '/^replace /d' ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample)/go.mod
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -depth -regextype sed -regex '.*gosrvlibexample.*' -execdir sh -c 'f="{}"; mv -- "$$f" "$$(echo "$$f" | sed s/gosrvlibexample/$(gosrvlibexample)/)"' \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -depth -regextype sed -regex '.*GOSRVLIBEXAMPLE.*' -execdir sh -c 'f="{}"; mv -- "$$f" "$$(echo "$$f" | sed s/GOSRVLIBEXAMPLE/$(GOSRVLIBEXAMPLE)/)"' \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexampleshortdesc|$(gosrvlibexampleshortdesc)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexamplelongdesc|$(gosrvlibexamplelongdesc)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexampleauthor|$(gosrvlibexampleauthor)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexampleemail|$(gosrvlibexampleemail)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexamplecvspath|$(gosrvlibexamplecvspath)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexampleprojectlink|$(gosrvlibexampleprojectlink)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexampleowner|$(gosrvlibexampleowner)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexamplevcsgit|$(gosrvlibexamplevcsgit)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|gosrvlibexample|$(gosrvlibexample)|g" {} \;
-	find ./target/$(gosrvlibexamplecvspath)/$(gosrvlibexample) -type f -exec sed -i "s|GOSRVLIBEXAMPLE|$(GOSRVLIBEXAMPLE)|g" {} \;
 
 # Run all tests and static analysis tools
 .PHONY: qa
@@ -259,29 +220,20 @@ updatego:
 	$(eval LAST_GO_VERSION=$(shell echo ${LAST_GO_TOOLCHAIN} | grep -oP '[0-9]+\.[0-9]+'))
 	sed -i "s|^go [0-9]*\.[0-9]*$$|go ${LAST_GO_VERSION}|g" go.mod
 	sed -i "s|^toolchain go[0-9]*\.[0-9]*\.[0-9]*$$|toolchain ${LAST_GO_TOOLCHAIN}|g" go.mod
-	cd examples/service && make updatego
 
 # Update linter version
 .PHONY: updatelint
 updatelint:
 	$(eval LAST_GOLANGCILINT_VERSION=$(shell curl -sL https://github.com/golangci/golangci-lint/releases/latest | grep -oP '<title>Release \Kv[0-9]+\.[0-9]+\.[0-9]+'))
 	sed -i "s|^GOLANGCILINTVERSION=v[0-9]*\.[0-9]*\.[0-9]*$$|GOLANGCILINTVERSION=${LAST_GOLANGCILINT_VERSION}|g" Makefile
-	cd examples/service && make updatelint
 
 # Update dependencies
 .PHONY: updatemod
 updatemod: mod
 	$(GO) get -t -u ./... && \
 	$(GO) mod tidy -compat=$(shell grep -oP 'go \K[0-9]+\.[0-9]+' go.mod)
-	cd examples/service && make updatemod
-
-# Set the gosrvlib version in the example go.mod
-.PHONY: version
-version:
-	sed -i "s|github.com/Vonage/gosrvlib v.*$$|github.com/Vonage/gosrvlib v$(VERSION)|" examples/service/go.mod
 
 # Increase the patch number in the VERSION file
 .PHONY: versionup
 versionup:
 	echo ${VERSION} | gawk -F. '{printf("%d.%d.%d\n",$$1,$$2,(($$3+1)));}' > VERSION
-	$(MAKE) version
