@@ -29,7 +29,7 @@ jobs:
     steps:
       # Validation only: it does not bump or tag.
       - name: check release label
-        uses: jefflinse/pr-semver-bump@c4e5e589f9f0679723b27abb5f8a5c649e69cf80 # v1.7.4
+        uses: jefflinse/pr-semver-bump@9aaabf97f21c0fcabdd92dbb2b1e2930abb3b0de # v1.8.1
         with:
           mode: validate
           repo-token: ${{ secrets.GITHUB_TOKEN }}
