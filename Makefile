@@ -13,9 +13,6 @@ OWNER=Vonage
 # Project vendor
 VENDOR=${OWNER}
 
-# Lowercase VENDOR name for Docker
-LCVENDOR=$(shell echo "${VENDOR}" | tr '[:upper:]' '[:lower:]')
-
 # CVS path (path to the parent dir containing the project)
 CVSPATH=github.com/${VENDOR}
 
@@ -40,17 +37,10 @@ endif
 # Add the GO binary dir in the PATH
 export PATH := $(GOPATH)/bin:$(PATH)
 
-# Docker command
-ifeq ($(DOCKER),)
-	DOCKER=$(shell which docker)
-endif
-
 # Common commands
 GO=GOPATH=$(GOPATH) GOPRIVATE=$(CVSPATH) $(shell which go)
-GOVERSION=${shell go version | grep -Po '(go[0-9]+.[0-9]+)'}
 GOFMT=$(shell which gofmt)
 GOTEST=$(GO) test
-GODOC=GOPATH=$(GOPATH) $(shell which godoc)
 GOLANGCILINT=$(BINUTIL)/golangci-lint
 GOLANGCILINTVERSION=v2.11.4
 
@@ -59,13 +49,6 @@ SRCDIR=./pkg
 
 # List of packages
 GOPKGS=$(shell $(GO) list $(SRCDIR)/...)
-
-# Enable junit report when not in LOCAL mode
-ifeq ($(strip $(DEVMODE)),LOCAL)
-	TESTEXTRACMD=&& $(GO) tool cover -func=$(TARGETDIR)/report/coverage.out
-else
-	TESTEXTRACMD=2>&1 | tee >(PATH=$(GOPATH)/bin:$(PATH) go-junit-report > $(TARGETDIR)/test/report.xml); test $${PIPESTATUS[0]} -eq 0
-endif
 
 # --- MAKE TARGETS ---
 
@@ -79,7 +62,6 @@ help:
 	@echo ""
 	@echo "  make clean      : Remove any build artifact"
 	@echo "  make coverage   : Generate the coverage report"
-	@echo "  make dbuild     : Build everything inside a Docker container"
 	@echo "  make deps       : Get dependencies"
 	@echo "  make format     : Format the source code"
 	@echo "  make generate   : Generate go code automatically"
@@ -92,10 +74,8 @@ help:
 	@echo "  make updatelint : Update golangci-lint version"
 	@echo "  make updatemod  : Update dependencies"
 	@echo ""
-	@echo "Use DEVMODE=LOCAL for human friendly output."
-	@echo ""
 	@echo "To test and build everything from scratch:"
-	@echo "    DEVMODE=LOCAL make format clean mod deps generate qa"
+	@echo "    make format clean mod deps generate qa"
 	@echo "or use the shortcut:"
 	@echo "    make x"
 	@echo ""
@@ -106,7 +86,7 @@ all: help
 # Alias to test and build everything from scratch
 .PHONY: x
 x:
-	DEVMODE=LOCAL $(MAKE) format clean mod deps generate qa
+	$(MAKE) format clean mod deps generate qa
 
 # Remove any build artifact
 .PHONY: clean
@@ -118,29 +98,14 @@ clean:
 coverage: ensuretarget
 	$(GO) tool cover -html=$(TARGETDIR)/report/coverage.out -o $(TARGETDIR)/report/coverage.html
 
-# Build everything inside a Docker container
-.PHONY: dbuild
-dbuild: dockerdev
-	@mkdir -p $(TARGETDIR)
-	@rm -rf $(TARGETDIR)/*
-	@echo 0 > $(TARGETDIR)/make.exit
-	CVSPATH=$(CVSPATH) VENDOR=$(LCVENDOR) PROJECT=$(PROJECT) MAKETARGET='$(MAKETARGET)' $(CURRENTDIR)dockerbuild.sh
-	@exit `cat $(TARGETDIR)/make.exit`
-
 # Get the test dependencies
 .PHONY: deps
 deps: ensuretarget
 	curl --silent --show-error --fail --location "https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh" | sh -s -- -b $(BINUTIL) $(GOLANGCILINTVERSION)
 
-# Build a base development Docker image
-.PHONY: dockerdev
-dockerdev:
-	$(DOCKER) build --pull --tag ${LCVENDOR}/dev_${PROJECT} --file ./resources/docker/Dockerfile.dev ./resources/docker/
-
-# Create the trget directories if missing
+# Create the target directories if missing
 .PHONY: ensuretarget
 ensuretarget:
-	@mkdir -p $(TARGETDIR)/test
 	@mkdir -p $(TARGETDIR)/report
 	@mkdir -p $(TARGETDIR)/binutil
 
@@ -164,7 +129,7 @@ linter:
 
 # Download dependencies
 .PHONY: mod
-mod: gotools
+mod:
 	$(GO) mod download all
 
 # Run all tests and static analysis tools
@@ -177,20 +142,14 @@ test: ensuretarget
 	@echo -e "\n\n>>> START: Unit Tests <<<\n\n"
 	$(GOTEST) \
 	-shuffle=on \
-	-tags=unit,benchmark \
 	-covermode=atomic \
 	-bench=. \
 	-race \
 	-failfast \
 	-coverprofile=$(TARGETDIR)/report/coverage.out \
-	-v $(GOPKGS) $(TESTEXTRACMD)
+	-v $(GOPKGS)
+	$(GO) tool cover -func=$(TARGETDIR)/report/coverage.out
 	@echo -e "\n\n>>> END: Unit Tests <<<\n\n"
-
-# Get the go tools
-.PHONY: gotools
-gotools:
-	$(GO) get -tool go.uber.org/mock/mockgen@latest
-	$(GO) install github.com/jstemmer/go-junit-report/v2@latest
 
 # Update everything
 .PHONY: updateall
