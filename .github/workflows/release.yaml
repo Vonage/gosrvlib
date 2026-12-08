@@ -24,14 +24,14 @@ jobs:
       version: ${{ steps.normalize.outputs.version }}
     steps:
       - name: checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Bump and tag the version from the merged pull request's release label.
       # The output is empty on a no-release change.
       - name: compute version
         id: bump
-        uses: jefflinse/pr-semver-bump@c4e5e589f9f0679723b27abb5f8a5c649e69cf80 # v1.7.4
+        uses: jefflinse/pr-semver-bump@9aaabf97f21c0fcabdd92dbb2b1e2930abb3b0de # v1.8.1
         with:
           mode: bump
           repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -60,11 +60,11 @@ jobs:
       contents: write
     steps:
       - name: checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: create GitHub release
-        uses: softprops/action-gh-release@v3.0.0
+        uses: softprops/action-gh-release@v3.0.5
         with:
           generate_release_notes: true
           name: ${{ needs.compute-version.outputs.version }}
