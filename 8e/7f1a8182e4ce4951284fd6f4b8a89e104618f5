@@ -1,0 +1,26 @@
+.github/workflows/check.yaml
+  h_99619970d420c3 19,21,32,34,39,57,69,77
+.github/workflows/codeql.yaml
+  h_99619970d420c3 53
+.github/workflows/confluence.yaml
+  h_99619970d420c3 17,20
+.github/workflows/dependency-review.yaml
+  h_99619970d420c3 18,20
+.github/workflows/release-label.yaml
+  h_99619970d420c3 32
+.github/workflows/release.yaml
+  h_99619970d420c3 27,34,63,67
+go.sum
+  h_99619970d420c3 88,151,196,242,347,349,363
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8e7f1a8182e4ce4951284fd6f4b8a89e104618f5",
+  "prompts": {},
+  "humans": {
+    "h_99619970d420c3": {
+      "author": "recrtl <14078835+recrtl@users.noreply.github.com>"
+    }
+  }
+}
