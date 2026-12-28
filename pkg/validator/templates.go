@@ -46,7 +46,7 @@ func ErrorTemplates() map[string]string {
 		"eqcsfield":                     `{{.Namespace}} must be equal to {{.Param}}`,
 		"eqfield":                       `{{.Namespace}} must be equal to {{.Param}}`,
 		"eth_addr":                      `{{.Namespace}} must be a valid Ethereum address`,
-		"eth_addr_checksum":             `{{.Namespace}} must be a valid checksumed Ethereum address`,
+		"eth_addr_checksum":             `{{.Namespace}} must be a valid checksummed Ethereum address`,
 		"excluded_if":                   `{{.Namespace}} must not be present or it must be empty`,
 		"excluded_unless":               `{{.Namespace}} must not be present or it must be empty`,
 		"excluded_with":                 `{{.Namespace}} must not be present or it must be empty`,

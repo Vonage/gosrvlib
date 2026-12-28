@@ -9,7 +9,7 @@ import (
 )
 
 func ExampleData_NumberType() {
-	// load defaut data
+	// load default data
 	data := countryphone.New(nil)
 
 	info, err := data.NumberInfo("1357123456")

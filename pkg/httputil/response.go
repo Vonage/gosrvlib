@@ -55,7 +55,7 @@ func (sc Status) MarshalJSON() ([]byte, error) {
 	return json.Marshal(s) //nolint:wrapcheck
 }
 
-// SendStatus sends write a HTTP status code to the response.
+// SendStatus writes an HTTP status code to the response.
 func SendStatus(ctx context.Context, w http.ResponseWriter, statusCode int) {
 	defer logResponse(ctx, statusCode, logKeyResponseDataText, "")
 

@@ -112,7 +112,7 @@ func (c *Client) HealthCheck(ctx context.Context) error {
 	return nil
 }
 
-// httpPostRequest prepare an HTTP request encoding the payload as JSON.
+// httpPostRequest prepares an HTTP request encoding the payload as JSON.
 func httpPostRequest(ctx context.Context, urlStr, apiKey string, request any) (*http.Request, error) {
 	buffer := &bytes.Buffer{}
 
@@ -164,13 +164,13 @@ func sendRequest[T requestData](ctx context.Context, c *Client, urlStr string, r
 	return nil
 }
 
-// SendDeployment register a deployment with DevLake.
+// SendDeployment registers a deployment with DevLake.
 func (c *Client) SendDeployment(ctx context.Context, request *DeploymentRequest) error {
 	urlStr := fmt.Sprintf(c.deploymentRegURLFormat, request.ConnectionID)
 	return sendRequest[DeploymentRequest](ctx, c, urlStr, request)
 }
 
-// SendIncident register an incident with DevLake.
+// SendIncident registers an incident with DevLake.
 func (c *Client) SendIncident(ctx context.Context, request *IncidentRequest) error {
 	urlStr := fmt.Sprintf(c.incidentRegURLFormat, request.ConnectionID)
 	return sendRequest[IncidentRequest](ctx, c, urlStr, request)

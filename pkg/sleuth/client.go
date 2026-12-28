@@ -141,7 +141,7 @@ func (c *Client) HealthCheck(ctx context.Context) error {
 	return nil
 }
 
-// httpPostRequest prepare an HTTP request encoding the payload as JSON.
+// httpPostRequest prepares an HTTP request encoding the payload as JSON.
 func httpPostRequest(ctx context.Context, urlStr, apiKey string, request any) (*http.Request, error) {
 	buffer := &bytes.Buffer{}
 
@@ -193,7 +193,7 @@ func sendRequest[T requestData](ctx context.Context, c *Client, urlStr string, r
 	return nil
 }
 
-// SendDeployRegistration register a deployment with Sleuth.
+// SendDeployRegistration registers a deployment with Sleuth.
 func (c *Client) SendDeployRegistration(ctx context.Context, request *DeployRegistrationRequest) error {
 	urlStr := fmt.Sprintf(c.deployRegistrationURLFormat, request.Deployment)
 	return sendRequest[DeployRegistrationRequest](ctx, c, urlStr, request)

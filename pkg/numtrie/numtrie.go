@@ -104,7 +104,7 @@ func (t *Node[T]) Get(num string) (*T, int8) {
 	for _, v := range num {
 		i, ok := phonekeypad.KeypadDigit(v)
 		if !ok {
-			// ingnore non-digit characters
+			// ignore non-digit characters
 			continue
 		}
 

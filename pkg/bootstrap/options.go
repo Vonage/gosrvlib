@@ -58,7 +58,7 @@ func WithShutdownWaitGroup(wg *sync.WaitGroup) Option {
 	}
 }
 
-// WithShutdownSignalChan sets the shared channel uset to signal a shutdown.
+// WithShutdownSignalChan sets the shared channel used to signal a shutdown.
 // The channel is set when the shutdown process starts.
 // Dependants (e.g. HTTP servers) should read this channel and start their shutdown process.
 func WithShutdownSignalChan(ch chan struct{}) Option {

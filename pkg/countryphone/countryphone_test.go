@@ -40,7 +40,7 @@ func TestNew_default(t *testing.T) {
 func TestData_NumberInfo(t *testing.T) {
 	t.Parallel()
 
-	// load defaut data
+	// load default data
 	data := New(nil)
 
 	require.NotNil(t, data)

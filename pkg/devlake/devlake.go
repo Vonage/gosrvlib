@@ -1,6 +1,6 @@
 /*
 Package devlake provides a basic client for the DevLake Webhook API.
-It allows to register deployments and incidents.
+It allows registering deployments and incidents.
 
 This package is based on the DevLake Webhook API documentation available at:
 https://devlake.apache.org/docs/Plugins/webhook/
@@ -33,7 +33,7 @@ type DeploymentCommitsRequest struct {
 	// CommitSha is the commit SHA that triggers the deploy in this repo.
 	CommitSha string `json:"commitSha" validate:"required,min=40,max=255"`
 
-	// CommitMsg is the commit SHA of the deployment commit message.
+	// CommitMsg is the message of the deployment commit.
 	CommitMsg string `json:"commitMsg,omitempty" validate:"omitempty,max=65536"`
 
 	// Result is the result of the deploy to this repo. The default value is 'SUCCESS'.
