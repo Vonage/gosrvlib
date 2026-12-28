@@ -154,7 +154,7 @@ func (c *Client) Receive(ctx context.Context) (string, string, error) {
 	return "", "", errors.New("the receiving channel is closed")
 }
 
-// MessageEncode encodes and serialize the input data to a string.
+// MessageEncode encodes and serializes the input data to a string.
 func MessageEncode(data any) (string, error) {
 	return encode.Encode(data) //nolint:wrapcheck
 }

@@ -120,7 +120,7 @@ func WithShutdownWaitGroup(wg *sync.WaitGroup) Option {
 	}
 }
 
-// WithShutdownSignalChan sets the shared channel uset to signal a shutdown.
+// WithShutdownSignalChan sets the shared channel used to signal a shutdown.
 // When the channel signal is received the server will initiate the shutdown process.
 func WithShutdownSignalChan(ch chan struct{}) Option {
 	return func(cfg *config) error {
@@ -134,7 +134,7 @@ func WithShutdownSignalChan(ch chan struct{}) Option {
 	}
 }
 
-// WithTLSCertData enable TLS with the given certificate and key data.
+// WithTLSCertData enables TLS with the given certificate and key data.
 func WithTLSCertData(pemCert, pemKey []byte) Option {
 	return func(cfg *config) error {
 		cert, err := tls.X509KeyPair(pemCert, pemKey)

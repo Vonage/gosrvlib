@@ -323,7 +323,7 @@ func (d *Data) CountriesByTLD(tld string) ([]*CountryData, error) {
 
 // countryKey returns the internal binary representation for the given country data.
 // This function can be used to rebuild the internal binary data from the exported data.
-// It returns the internal Aplha2 ID and the CountryKey.
+// It returns the internal Alpha2 ID and the CountryKey.
 func (d *Data) countryKey(data *CountryData) (uint16, uint64, error) {
 	status, err := d.statusIDByName(data.Status)
 	if err != nil {
